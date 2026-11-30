@@ -10,10 +10,10 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-fetchPokemonList(10, 0)
-  .then((data) => console.log('Pokemon List:', data))
-  .catch((error) => console.error('Error fetching Pokemon list:', error));
+// fetchPokemonList(10, 0)
+//   .then((data) => console.log('Pokemon List:', data))
+//   .catch((error) => console.error('Error fetching Pokemon list:', error));
 
-fetchPokemonByName('Charizard')
-  .then((p) => console.log("Pokemon", p.name, p.id))
-  .catch((error) => console.error('Error fetching Pokemon:', error));
+// fetchPokemonByName('Charizard')
+//   .then((p) => console.log("Pokemon", p.name, p.id))
+//   .catch((error) => console.error('Error fetching Pokemon:', error));
