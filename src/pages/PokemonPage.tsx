@@ -29,12 +29,16 @@ export default function PokemonPage() {
     if (error) {
         return <p>Error: {error}</p>;
     }
+    // another way to handle the case when data is null or undefined
+    if (!data) {
+        return <p>No data available</p>;
+    }
 
     return (
         <div>
             <h1>Pokeman</h1>
             <ul>
-                {data?.results.map((pokemon) => (
+                {data.results.map((pokemon) => (
                     <li key={pokemon.name}>{pokemon.name}</li>
                 ))}
             </ul>
