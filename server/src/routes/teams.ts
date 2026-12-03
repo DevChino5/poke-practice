@@ -17,6 +17,15 @@ function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
 }
 
+// URL params are always strings ("3"), but team ids are numbers (3).
+// Converts the param to a number, or returns null if it isn't a positive whole number.
+function parseId(raw: string): number | null {
+  const id = Number(raw);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+const INVALID_ID_ERROR = { error: "id must be a positive whole number" };
+
 // GET / → list all teams
 router.get("/", (req, res) => {
   res.json(teams);
@@ -24,10 +33,16 @@ router.get("/", (req, res) => {
 
 // GET /:id → get one team
 router.get("/:id", (req, res) => {
-  const team = teams.find((t) => t.id === req.params.id);
+  const id = parseId(req.params.id);
+  if (id === null) {
+    res.status(400).json(INVALID_ID_ERROR);
+    return;
+  }
+
+  const team = teams.find((t) => t.id === id);
 
   if (!team) {
-    res.status(404).json({ error: `Team ${req.params.id} not found` });
+    res.status(404).json({ error: `Team ${id} not found` });
     return;
   }
 
@@ -47,10 +62,10 @@ router.post("/", (req, res) => {
     return;
   }
 
-  // Next id = highest existing id + 1 (ids are stored as strings).
-  const nextId = teams.reduce((max, t) => Math.max(max, Number(t.id)), 0) + 1;
+  // Next id = highest existing id + 1.
+  const nextId = teams.reduce((max, t) => Math.max(max, t.id), 0) + 1;
 
-  const newTeam: Team = { id: String(nextId), name: name.trim(), pokemon };
+  const newTeam: Team = { id: nextId, name: name.trim(), pokemon };
   teams.push(newTeam);
 
   res.status(201).json(newTeam);
@@ -58,10 +73,16 @@ router.post("/", (req, res) => {
 
 // PUT /:id → replace a team (name and pokemon are both required)
 router.put("/:id", (req, res) => {
-  const index = teams.findIndex((t) => t.id === req.params.id);
+  const id = parseId(req.params.id);
+  if (id === null) {
+    res.status(400).json(INVALID_ID_ERROR);
+    return;
+  }
+
+  const index = teams.findIndex((t) => t.id === id);
 
   if (index === -1) {
-    res.status(404).json({ error: `Team ${req.params.id} not found` });
+    res.status(404).json({ error: `Team ${id} not found` });
     return;
   }
 
@@ -77,7 +98,7 @@ router.put("/:id", (req, res) => {
   }
 
   // Keep the id from the URL; replace everything else.
-  const updatedTeam: Team = { id: req.params.id, name: name.trim(), pokemon };
+  const updatedTeam: Team = { id, name: name.trim(), pokemon };
   teams[index] = updatedTeam;
 
   res.json(updatedTeam);
@@ -85,10 +106,16 @@ router.put("/:id", (req, res) => {
 
 // PATCH /:id → partially update a team (only the fields sent are changed)
 router.patch("/:id", (req, res) => {
-  const team = teams.find((t) => t.id === req.params.id);
+  const id = parseId(req.params.id);
+  if (id === null) {
+    res.status(400).json(INVALID_ID_ERROR);
+    return;
+  }
+
+  const team = teams.find((t) => t.id === id);
 
   if (!team) {
-    res.status(404).json({ error: `Team ${req.params.id} not found` });
+    res.status(404).json({ error: `Team ${id} not found` });
     return;
   }
 
@@ -115,10 +142,16 @@ router.patch("/:id", (req, res) => {
 
 // DELETE /:id → delete a team
 router.delete("/:id", (req, res) => {
-  const index = teams.findIndex((t) => t.id === req.params.id);
+  const id = parseId(req.params.id);
+  if (id === null) {
+    res.status(400).json(INVALID_ID_ERROR);
+    return;
+  }
+
+  const index = teams.findIndex((t) => t.id === id);
 
   if (index === -1) {
-    res.status(404).json({ error: `Team ${req.params.id} not found` });
+    res.status(404).json({ error: `Team ${id} not found` });
     return;
   }
 
