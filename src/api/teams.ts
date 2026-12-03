@@ -22,8 +22,39 @@ export async function getTeamById(id: number): Promise<Team> {
     return data;
 }
 
-// CREATE /api/teams/newteam -> create new team
-//export async function createTeam(   ) 
+// POST /api/teams -> create new team
+export async function createTeam(newTeam: Omit<Team, 'id'>): Promise<Team> {
+    const res = await fetch(API_BASE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newTeam),
+    });
+    if (!res.ok){
+        throw new Error(`Failed to create new team: ${res.status} ${res.statusText}`);
+    }
+    const data: Team = await res.json();
+    return data;
+} 
+
+export async function addNewTeam(addTeam: Omit<Team, 'id'>): Promise<Team | Error> {
+    const res = await fetch(API_BASE_URL, {
+        method: 'POST',
+        headers: {'Content-Type' : 'application/json'},
+        body: JSON.stringify(addTeam)
+    });
+    if (res.ok) {
+        try{
+            const data = await res.json();
+            return data
+        } catch (error){
+            //invalid json error
+            return new Error(`Failed to parse new team: ${error}`)
+        }
+    }
+        // server rejected
+        return new Error(`Failed to create team: ${res.status} ${res.statusText}`);
+}
+
 
 // crud methods to write:
 // createTeam
