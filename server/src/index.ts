@@ -17,8 +17,9 @@ app.use((req, res) => {
 });
 
 // Error handler: e.g. a request body that isn't valid JSON → JSON error response.
-// Express recognizes this as an error handler because it takes 4 arguments.
-app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+// Express recognizes this as an error handler because it takes 4 arguments,
+// so _req and _next must stay even though they're unused (the _ marks them as intentionally unused).
+app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   const status = err.status ?? 500;
   res.status(status).json({ error: status === 400 ? "Request body is not valid JSON" : "Internal server error" });
 });

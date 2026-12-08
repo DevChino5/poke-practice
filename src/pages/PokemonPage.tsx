@@ -37,11 +37,14 @@ export default function PokemonPage() {
     return (
         <div>
             <h1>Pokeman</h1>
-            <ul>
-                {data.results.map((pokemon) => (
-                    <li key={pokemon.name}>{pokemon.name}</li>
-                ))}
-            </ul>
+            <div>
+                <input    /> 
+                <ul>
+                    {data.results.map((pokemon) => (
+                        <li key={pokemon.name}>{pokemon.name}</li>
+                    ))}
+                </ul>
+            </div>
         </div>
     );
 }

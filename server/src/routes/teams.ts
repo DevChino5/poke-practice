@@ -27,7 +27,7 @@ function parseId(raw: string): number | null {
 const INVALID_ID_ERROR = { error: "id must be a positive whole number" };
 
 // GET / → list all teams
-router.get("/", (req, res) => {
+router.get("/", (_req, res) => {
   res.json(teams);
 });
 
@@ -65,7 +65,11 @@ router.post("/", (req, res) => {
   // Next id = highest existing id + 1.
   const nextId = teams.reduce((max, t) => Math.max(max, t.id), 0) + 1;
 
-  const newTeam: Team = { id: nextId, name: name.trim(), pokemon };
+  const newTeam: Team = {
+    id: nextId,
+    name: name.trim(),
+    pokemon,
+  };
   teams.push(newTeam);
 
   res.status(201).json(newTeam);
