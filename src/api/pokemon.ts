@@ -21,6 +21,21 @@ export async function fetchPokemonByName(name: string): Promise<Pokemon> {
 }
 
 export async function fetchPokemonByID(id: number): Promise<Pokemon | Error>{
+    const lastPokemonID = 1025;
+
+    if (id === 0){
+        return new Error(`You're the reason for this error, No Pokemon with ID: ${id}`)
+    }
+
+    if (id < -lastPokemonID || id > lastPokemonID){
+        return  new Error(`You're out of range, keep it between ${lastPokemonID} and ${-lastPokemonID}`)
+    }
+    
+
+    if (id < 0){
+        id = lastPokemonID + id + 1;
+    }
+    
     const res = await fetch(`${API_BASE_URL}/pokemon/${id}`);
     if (res.ok) {
         try{
@@ -31,7 +46,12 @@ export async function fetchPokemonByID(id: number): Promise<Pokemon | Error>{
         }
      }
 
-    return new Error(`Failed to fetch Pokemon: ${res.status} ${res.statusText}`);
+    // if (id <= 0){
+    //     return new Error(`you failed to enter a positive number: ${res.status} ${res.statusText}`);
+    // }
+    
+    
+    return new Error(`Failed to fetch your fucking Pokemon: ${res.status} ${res.statusText}`);
 }
 
 console.log(fetchPokemonByID(-1));
